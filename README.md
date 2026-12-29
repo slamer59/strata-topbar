@@ -1,17 +1,17 @@
 # strata-topbar
 
-A tiny GNOME Shell top-bar indicator to start, stop and open a local
-[RustingStrata](https://github.com/RustingStudio/RustingStrata) server on demand.
+A tiny GNOME Shell top-bar indicator to start, stop and switch models of a local
+[RustingStrata](https://github.com/RustingStudio/RustingStrata) server.
 
-- Top-bar icon: dim `network-offline` when stopped, bright `network-server` when running.
-- Menu: server status, **Start server / Stop server**, **Open chat page** (starts the
-  service first if needed).
-- Uses a systemd user unit (`strata.service`) that is **not** enabled at boot; the
-  server only runs while switched on.
-- Server port: `http://127.0.0.1:8080/`.
-- Idle unloading is configured on the RustingStrata side (`auto_unload` in
-  `router.toml`): the model leaves VRAM after 15 minutes without a request and is
-  cold-loaded on the next one.
+- Icon is a **stop** button while the server runs; **click** it to stop.
+- While stopped the icon is **play**; **click** it to start the server with the
+  selected model.
+- **Right-click** opens the menu: status, model picker (the `[sections]` of your
+  `router.toml`), and **Open chat page** (starts the server first if needed).
+- `strata.service` is enabled at login (systemd user unit); the model chosen in the
+  menu is written to `~/.config/strata-topbar.env` and passed as `--default-model`.
+- Idle unloading: `auto_unload` in `router.toml` frees VRAM after 15 minutes without
+  a request; the next request reloads the model.
 
 ## Requirements
 
@@ -42,26 +42,29 @@ A tiny GNOME Shell top-bar indicator to start, stop and open a local
 ./install.sh
 ```
 
-It copies the extension to
-`~/.local/share/gnome-shell/extensions/strata-indicator@local/`, installs
-`strata.service` into `~/.config/systemd/user/` and tries to enable the extension.
-On Wayland GNOME may need a log out / log in before a new extension loads; after
-that the icon sits in the top bar next to the system icons.
+It copies the extension to `~/.local/share/gnome-shell/extensions/strata-indicator@local/`,
+installs and **enables** `strata.service` for login, adds the extension UUID to
+`org.gnome.shell enabled-extensions`, and creates a default
+`~/.config/strata-topbar.env` (`STRATA_MODEL=qwen4-35b-a3b`).
+
+On Wayland GNOME only scans user extensions at login: log out and back in once.
+After that the play/stop icon sits in the top bar next to the system icons.
 
 ## Manual control (same unit)
 
 ```bash
+systemctl --user status strata.service
 systemctl --user start strata.service
 systemctl --user stop strata.service
-systemctl --user status strata.service
 journalctl --user -u strata.service -f
 ```
 
 ## Uninstall
 
 ```bash
+systemctl --user disable --now strata.service
+rm -f ~/.config/systemd/user/strata.service ~/.config/strata-topbar.env
+systemctl --user daemon-reload
 gnome-extensions disable strata-indicator@local
 rm -rf ~/.local/share/gnome-shell/extensions/strata-indicator@local
-rm ~/.config/systemd/user/strata.service
-systemctl --user daemon-reload
 ```
