@@ -1,0 +1,7 @@
+{
+  "uuid": "strata-indicator@local",
+  "name": "RustingStrata Toggle",
+  "description": "Start, stop and open the local RustingStrata server from the top bar.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "version": 1
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=RustingStrata local LLM server (started on demand)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/rustingstrata serve --router %h/.local/share/rusting_strata/models/router.toml --models-dir %h/.local/share/rusting_strata/models
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
