@@ -4,8 +4,8 @@ Start, stop and switch models of a local
 [RustingStrata](https://github.com/RustingStudio/RustingStrata) server from the GNOME top bar.
 
 - Top-bar tray icon (AppIndicator / StatusNotifierItem):
-  - **stop** icon while the server runs → click opens the menu, **Stop server** stops it.
-  - **play** icon while stopped → **Start server** starts it with the selected model.
+  - **green play** icon while the server runs (state: running) → menu has **Stop server**.
+  - **red stop** icon while stopped (state: stopped) → **Start server** starts it with the selected model.
   - **Model** radio list = the `[sections]` of your `router.toml`; choosing one writes
     `~/.config/strata-topbar.env` and restarts the service with `--default-model` if running.
   - **Open chat page** opens `http://127.0.0.1:8080/`, starting the server first if needed.

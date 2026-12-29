@@ -16,8 +16,8 @@ UNIT = "strata.service"
 ROUTER = os.path.join(HOME, ".local/share/rusting_strata/models/router.toml")
 ENV_FILE = os.path.join(HOME, ".config/strata-topbar.env")
 URL = "http://127.0.0.1:8080/"
-ICON_RUN = "strata-stop"
-ICON_STOP = "strata-play"
+ICON_RUNNING = "strata-play"
+ICON_STOPPED = "strata-stop"
 
 
 def systemctl(*args):
@@ -59,7 +59,7 @@ state = {"running": False, "selected": read_selected(models)}
 
 indicator = AyatanaAppIndicator3.Indicator.new(
     "strata-topbar",
-    ICON_STOP,
+    ICON_STOPPED,
     AyatanaAppIndicator3.IndicatorCategory.APPLICATION_STATUS,
 )
 indicator.set_status(AyatanaAppIndicator3.IndicatorStatus.ACTIVE)
@@ -101,7 +101,7 @@ indicator.set_menu(menu)
 def apply_state(running):
     state["running"] = running
     indicator.set_icon_full(
-        ICON_RUN if running else ICON_STOP,
+        ICON_RUNNING if running else ICON_STOPPED,
         "RustingStrata running" if running else "RustingStrata stopped",
     )
     indicator.set_title(
