@@ -16,9 +16,8 @@ UNIT = "strata.service"
 ROUTER = os.path.join(HOME, ".local/share/rusting_strata/models/router.toml")
 ENV_FILE = os.path.join(HOME, ".config/strata-topbar.env")
 URL = "http://127.0.0.1:8080/"
-ICON_RUN = "media-playback-stop-symbolic"
-ICON_STOP = "media-playback-start-symbolic"
-ICON_BUSY = "media-playback-start-symbolic"
+ICON_RUN = "strata-stop"
+ICON_STOP = "strata-play"
 
 
 def systemctl(*args):
@@ -104,6 +103,11 @@ def apply_state(running):
     indicator.set_icon_full(
         ICON_RUN if running else ICON_STOP,
         "RustingStrata running" if running else "RustingStrata stopped",
+    )
+    indicator.set_title(
+        f"RustingStrata running ({state['selected']}) — click to stop"
+        if running
+        else "RustingStrata stopped — click to start"
     )
     status_item.set_label(
         f"RustingStrata: running ({state['selected']})"

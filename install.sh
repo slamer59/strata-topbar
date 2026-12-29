@@ -7,9 +7,12 @@ ENV_FILE="$HOME/.config/strata-topbar.env"
 APP_DIR="$HOME/.local/share/applications"
 BIN_DIR="$HOME/.local/bin"
 AUTOSTART_DIR="$HOME/.config/autostart"
+ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/status"
 APPINDICATOR="appindicatorsupport@rgcjonas.gmail.com"
 
-mkdir -p "$UNIT_DIR" "$APP_DIR" "$BIN_DIR" "$AUTOSTART_DIR"
+mkdir -p "$UNIT_DIR" "$APP_DIR" "$BIN_DIR" "$AUTOSTART_DIR" "$ICON_DIR"
+install -m 644 "$DIR/icons/strata-play.svg" "$DIR/icons/strata-stop.svg" "$ICON_DIR/"
+gtk-update-icon-cache -q -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 cp "$DIR/strata.service" "$UNIT_DIR/strata.service"
 install -m 755 "$DIR/strata-tray.py" "$BIN_DIR/strata-tray"
 install -m 755 "$DIR/strata-launch" "$BIN_DIR/strata-launch"

@@ -9,6 +9,10 @@ Start, stop and switch models of a local
   - **Model** radio list = the `[sections]` of your `router.toml`; choosing one writes
     `~/.config/strata-topbar.env` and restarts the service with `--default-model` if running.
   - **Open chat page** opens `http://127.0.0.1:8080/`, starting the server first if needed.
+  - Custom icons (`icons/strata-play.svg`, `icons/strata-stop.svg`): rust-coloured
+    strata layers with a green play badge or red stop badge, installed into
+    `~/.local/share/icons/hicolor/scalable/status/`. The tooltip shows the current
+    state and the selected model.
 - Runs as `strata-tray` (Python 3 + GTK 3 + Ayatana AppIndicator) with a systemd user
   autostart entry at login. Needs the GNOME **AppIndicator and KStatusNotifierItem
   Support** extension (`appindicatorsupport@rgcjonas.gmail.com`), which the installer
