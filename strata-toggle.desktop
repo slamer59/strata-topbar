@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RustingStrata
+Comment=Start or stop the local RustingStrata server
+Exec=%h/.local/bin/strata-launch
+Icon=applications-science
+Terminal=false
+Categories=Utility;

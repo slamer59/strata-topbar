@@ -50,6 +50,12 @@ installs and **enables** `strata.service` for login, adds the extension UUID to
 On Wayland GNOME only scans user extensions at login: log out and back in once.
 After that the play/stop icon sits in the top bar next to the system icons.
 
+### No-logout fallback: dock icon
+
+`install.sh` also adds a **RustingStrata** launcher to the dock immediately
+(no login needed). Click it while the server runs to stop it; click it while
+stopped to pick a model (zenity list from `router.toml`) and start the server.
+
 ## Manual control (same unit)
 
 ```bash

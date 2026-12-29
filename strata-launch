@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -u
+
+UNIT="strata.service"
+ENV_FILE="$HOME/.config/strata-topbar.env"
+ROUTER="$HOME/.local/share/rusting_strata/models/router.toml"
+
+if systemctl --user is-active --quiet "$UNIT"; then
+    systemctl --user stop "$UNIT"
+    notify-send -i media-playback-start-symbolic "RustingStrata" "Server stopped"
+    exit 0
+fi
+
+models=$(sed -n 's/^[[:space:]]*\[\([A-Za-z0-9._-]*\)\][[:space:]]*$/\1/p' "$ROUTER" 2>/dev/null)
+current=$(sed -n 's/^[[:space:]]*STRATA_MODEL=\(.*\)$/\1/p' "$ENV_FILE" 2>/dev/null)
+[ -z "$models" ] && models="qwen4-35b-a3b"
+
+args=()
+first=1
+while IFS= read -r m; do
+    [ -z "$m" ] && continue
+    if [ "$first" = 1 ] || [ "$m" = "$current" ]; then
+        args+=("TRUE" "$m")
+        first=0
+    else
+        args+=("FALSE" "$m")
+    fi
+done <<< "$models"
+
+choice=$(zenity --list --radiolist --title "RustingStrata" \
+    --text "Choose a model to start:" \
+    --column "" --column "Model" "${args[@]}" 2>/dev/null) || exit 0
+[ -z "$choice" ] && exit 0
+
+printf 'STRATA_MODEL=%s\n' "$choice" > "$ENV_FILE"
+systemctl --user start "$UNIT"
+notify-send -i media-playback-stop-symbolic "RustingStrata" "Started $choice"
