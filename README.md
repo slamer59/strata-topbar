@@ -1,21 +1,28 @@
 # strata-topbar
 
-A tiny GNOME Shell top-bar indicator to start, stop and switch models of a local
-[RustingStrata](https://github.com/RustingStudio/RustingStrata) server.
+Start, stop and switch models of a local
+[RustingStrata](https://github.com/RustingStudio/RustingStrata) server from the GNOME top bar.
 
-- Icon is a **stop** button while the server runs; **click** it to stop.
-- While stopped the icon is **play**; **click** it to start the server with the
-  selected model.
-- **Right-click** opens the menu: status, model picker (the `[sections]` of your
-  `router.toml`), and **Open chat page** (starts the server first if needed).
-- `strata.service` is enabled at login (systemd user unit); the model chosen in the
-  menu is written to `~/.config/strata-topbar.env` and passed as `--default-model`.
-- Idle unloading: `auto_unload` in `router.toml` frees VRAM after 15 minutes without
-  a request; the next request reloads the model.
+- Top-bar tray icon (AppIndicator / StatusNotifierItem):
+  - **stop** icon while the server runs → click opens the menu, **Stop server** stops it.
+  - **play** icon while stopped → **Start server** starts it with the selected model.
+  - **Model** radio list = the `[sections]` of your `router.toml`; choosing one writes
+    `~/.config/strata-topbar.env` and restarts the service with `--default-model` if running.
+  - **Open chat page** opens `http://127.0.0.1:8080/`, starting the server first if needed.
+- Runs as `strata-tray` (Python 3 + GTK 3 + Ayatana AppIndicator) with a systemd user
+  autostart entry at login. Needs the GNOME **AppIndicator and KStatusNotifierItem
+  Support** extension (`appindicatorsupport@rgcjonas.gmail.com`), which the installer
+  enables — on a stock Fedora GNOME it is already installed, so the icon appears
+  immediately without logging out.
+- `strata.service` (systemd user unit) is enabled at login; the model in
+  `~/.config/strata-topbar.env` is passed as `--default-model`.
+- Idle unloading stays on the RustingStrata side (`auto_unload` in `router.toml`).
+- No-login fallback: **RustingStrata** dock icon (desktop entry calling
+  `strata-launch`): click stops the server, or shows a zenity model picker and starts it.
 
 ## Requirements
 
-- GNOME Shell 45–50 on Linux (tested on GNOME Shell 50 / Fedora).
+- GNOME Shell on Linux with the AppIndicator extension installed (Fedora ships it).
 - `rustingstrata` in `~/.local/bin`.
 - A RustingStrata router file at
   `~/.local/share/rusting_strata/models/router.toml`, for example:
@@ -42,19 +49,8 @@ A tiny GNOME Shell top-bar indicator to start, stop and switch models of a local
 ./install.sh
 ```
 
-It copies the extension to `~/.local/share/gnome-shell/extensions/strata-indicator@local/`,
-installs and **enables** `strata.service` for login, adds the extension UUID to
-`org.gnome.shell enabled-extensions`, and creates a default
-`~/.config/strata-topbar.env` (`STRATA_MODEL=qwen4-35b-a3b`).
-
-On Wayland GNOME only scans user extensions at login: log out and back in once.
-After that the play/stop icon sits in the top bar next to the system icons.
-
-### No-logout fallback: dock icon
-
-`install.sh` also adds a **RustingStrata** launcher to the dock immediately
-(no login needed). Click it while the server runs to stop it; click it while
-stopped to pick a model (zenity list from `router.toml`) and start the server.
+It installs the systemd user unit (enabled at login), the tray indicator plus its
+autostart entry, the dock launcher, and enables the AppIndicator extension.
 
 ## Manual control (same unit)
 
@@ -69,8 +65,9 @@ journalctl --user -u strata.service -f
 
 ```bash
 systemctl --user disable --now strata.service
-rm -f ~/.config/systemd/user/strata.service ~/.config/strata-topbar.env
+systemctl --user stop strata-tray 2>/dev/null || pkill -f "$HOME/.local/bin/strata-tray" || true
+rm -f ~/.config/systemd/user/strata.service ~/.config/strata-topbar.env \
+      ~/.config/autostart/strata-tray.desktop ~/.local/bin/strata-tray \
+      ~/.local/bin/strata-launch ~/.local/share/applications/strata-toggle.desktop
 systemctl --user daemon-reload
-gnome-extensions disable strata-indicator@local
-rm -rf ~/.local/share/gnome-shell/extensions/strata-indicator@local
 ```
